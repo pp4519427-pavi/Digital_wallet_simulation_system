@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History - My Wallet</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f2f5fc;
+            color: #263653;
+        }
+
+        header {
+            background: linear-gradient(135deg, #101c3d, #2455a4);
+            color: white;
+            padding: 25px 8%;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .history-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #00000012;
+        }
+
+        h2 {
+            color: #193b73;
+            margin-bottom: 20px;
+        }
+
+        .transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 5px;
+            border-bottom: 1px solid #eee;
+            gap: 15px;
+        }
+
+        .transaction p {
+            margin-top: 6px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .credit {
+            color: #159447;
+            font-weight: bold;
+        }
+
+        .debit {
+            color: #d94343;
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #2455a4;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        #message {
+            color: #777;
+            padding: 15px 0;
+        }
+
+        @media (max-width: 500px) {
+            .transaction {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>My Wallet</h1>
+    </header>
+
+    <div class="container">
+
+        <div class="history-card">
+
+            <h2>Recent Transactions</h2>
+
+            <div id="transactionList">
+                <p id="message">Loading transactions...</p>
+            </div>
+
+            <a href="dashboard.html" class="back">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        async function loadTransactions() {
+
+            const userId = sessionStorage.getItem("userId");
+
+            if (!userId) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            const list = document.getElementById("transactionList");
+
+            try {
+
+                const response = await fetch(
+                    "/api/transactions?userId=" +
+                    encodeURIComponent(userId)
+                );
+
+                const result = await response.text();
+
+                if (!response.ok) {
+                    list.textContent = result;
+                    return;
+                }
+
+                if (!result.trim()) {
+                    list.textContent = "No transactions found.";
+                    return;
+                }
+
+                list.innerHTML = "";
+
+                const rows = result.trim().split("\n");
+
+                rows.forEach(row => {
+
+                    const parts = row.split("|");
+
+                    if (parts.length < 4) return;
+
+                    const type = parts[0];
+                    const amount = Number(parts[1]);
+                    const description = parts[2];
+                    const status = parts[3];
+
+                    const isCredit = type === "ADD_MONEY";
+
+                    const transaction = document.createElement("div");
+                    transaction.className = "transaction";
+
+                    const details = document.createElement("div");
+
+                    const heading = document.createElement("strong");
+                    heading.textContent = isCredit
+                        ? "Money Added"
+                        : "Money Transferred";
+
+                    const descriptionText = document.createElement("p");
+                    descriptionText.textContent =
+                        description + " | " + status;
+
+                    details.appendChild(heading);
+                    details.appendChild(descriptionText);
+
+                    const amountText = document.createElement("span");
+                    amountText.className = isCredit ? "credit" : "debit";
+
+                    amountText.textContent =
+                        (isCredit ? "+ ₹" : "- ₹") +
+                        amount.toFixed(2);
+
+                    transaction.appendChild(details);
+                    transaction.appendChild(amountText);
+
+                    list.appendChild(transaction);
+
+                });
+
+            } catch (error) {
+
+                list.textContent =
+                    "Unable to load transactions. Please try again.";
+
+                console.error(error);
+
+            }
+        }
+
+        loadTransactions();
+
+    </script>
+
+</body>
+</html>

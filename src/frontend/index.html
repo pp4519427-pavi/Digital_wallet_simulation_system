@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Digital Wallet System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #101c3d, #2455a4);
+        }
+
+        .container {
+            width: 380px;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #193b73;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #2455a4;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #193b73;
+        }
+
+        .register {
+            text-align: center;
+            margin-top: 20px;
+            color: #555;
+        }
+
+        .register a {
+            color: #2455a4;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>My Wallet</h1>
+
+        <p class="subtitle">
+            Welcome to Digital Wallet System
+        </p>
+
+        <form id="loginForm">
+
+            <label>Email Address</label>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p class="register">
+            New user?
+            <a href="register.html">Register here</a>
+        </p>
+
+    </div>
+
+    <script>
+
+        document.getElementById("loginForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const formData = new URLSearchParams(
+                new FormData(this)
+            );
+
+            try {
+
+                const response = await fetch("/api/login", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                        "application/x-www-form-urlencoded"
+                    },
+
+                    body: formData.toString()
+
+                });
+
+                const result = await response.text();
+
+                if (!response.ok) {
+                    alert(result);
+                    return;
+                }
+
+                const details = result.split("|");
+
+                if (details[0] === "SUCCESS" && details.length >= 5) {
+
+                    sessionStorage.setItem("userId", details[1]);
+                    sessionStorage.setItem("fullName", details[2]);
+                    sessionStorage.setItem("email", details[3]);
+                    sessionStorage.setItem("phone", details[4]);
+
+                    alert("Login successful! Welcome " + details[2]);
+
+                    window.location.href = "dashboard.html";
+
+                } else {
+
+                    alert("Invalid server response. Please try again.");
+
+                }
+
+            } catch (error) {
+
+                alert("Unable to connect to server.");
+                console.error(error);
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

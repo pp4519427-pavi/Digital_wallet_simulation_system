@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register - My Wallet</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #101c3d, #2455a4);
+            padding: 20px;
+        }
+
+        .container {
+            width: 400px;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #193b73;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #2455a4;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #193b73;
+        }
+
+        .login {
+            text-align: center;
+            margin-top: 20px;
+            color: #555;
+        }
+
+        .login a {
+            color: #2455a4;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Create Account</h1>
+
+        <p class="subtitle">
+            Join My Wallet Today
+        </p>
+
+        <!-- REGISTRATION FORM -->
+
+        <form id="registerForm">
+
+            <label>Full Name</label>
+            <input type="text" name="fullName"
+                   placeholder="Enter your full name" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email"
+                   placeholder="Enter your email" required>
+
+            <label>Phone Number</label>
+            <input type="tel" name="phone"
+                   placeholder="Enter your phone number" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Create a password" required>
+
+            <label>Confirm Password</label>
+            <input type="password" name="confirmPassword"
+                   placeholder="Confirm your password" required>
+
+            <button type="submit">Register</button>
+
+        </form>
+
+        <p class="login">
+            Already have an account?
+            <a href="index.html">Login here</a>
+        </p>
+
+    </div>
+
+    <!-- CONNECT FRONTEND TO JAVA BACKEND -->
+
+    <script>
+
+        document.getElementById("registerForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const formData = new URLSearchParams(
+                new FormData(this)
+            );
+
+            if (formData.get("password") !==
+                formData.get("confirmPassword")) {
+
+                alert("Passwords do not match!");
+                return;
+            }
+
+            try {
+
+                const response = await fetch("/api/register", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                        "application/x-www-form-urlencoded"
+                    },
+
+                    body: formData.toString()
+                });
+
+                const result = await response.text();
+
+                alert(result);
+
+                if (response.ok) {
+                    this.reset();
+                }
+
+            } catch (error) {
+
+                alert("Unable to connect to server.");
+
+                console.error(error);
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
